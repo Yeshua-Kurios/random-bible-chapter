@@ -2823,7 +2823,7 @@ const RUNNING_BUILD = document.querySelector('meta[name="build"]')?.content || "
 let dismissedBuild = null;
 
 async function checkForUpdate() {
-  if (!RUNNING_BUILD || RUNNING_BUILD.startsWith("__")) return;
+  if (location.protocol === "file:") return;
   try {
     const res = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) return;
@@ -2853,6 +2853,7 @@ async function reloadApp() {
 
 document.getElementById("update-reload").addEventListener("click", reloadApp);
 document.getElementById("reload-app").addEventListener("click", reloadApp);
+document.getElementById("reload-top").addEventListener("click", reloadApp);
 document.getElementById("build-label").textContent = `Version ${RUNNING_BUILD && !RUNNING_BUILD.startsWith("__") ? RUNNING_BUILD.slice(0, 7) : "local"} ·`;
 document.getElementById("update-later").addEventListener("click", () => {
   const banner = document.getElementById("update-banner");
@@ -2863,7 +2864,7 @@ document.getElementById("update-later").addEventListener("click", () => {
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") checkForUpdate();
 });
-setInterval(checkForUpdate, 10 * 60 * 1000);
+setInterval(checkForUpdate, 30000);
 setTimeout(checkForUpdate, 3000);
 
 loadQueue();
