@@ -12,3 +12,7 @@ par/HANDOFF.md
 par/review
 par/mech
 par/mech-cache
+
+check-pwa-behavior.mjs
+check-browser.cjs
+check-synopsis.mjs

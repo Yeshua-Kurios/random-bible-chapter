@@ -23,10 +23,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Mobile browser smoke test
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rbc-browser" --no-save --no-package-lock playwright@1.62.1
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/rbc-browser/browsers"
+          node "$RUNNER_TEMP/rbc-browser/node_modules/playwright/cli.js" install --with-deps chromium --only-shell
+          NODE_PATH="$RUNNER_TEMP/rbc-browser/node_modules" node check-browser.cjs
       - name: Stamp the build (lets the app offer a reload when a newer one is live)
         run: |
           node --check app.js
           node --check sw.js
+          node --check pwa-update.js
+          node check-synopsis.mjs
+          node --test check-pwa-behavior.mjs
           sed -i "s/__BUILD__/${GITHUB_SHA}/g" index.html sw.js
           printf '{"build":"%s"}\n' "${GITHUB_SHA}" > version.json
       - name: Setup Pages

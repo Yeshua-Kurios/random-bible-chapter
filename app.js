@@ -2234,6 +2234,29 @@ function initQuestionsUi() {
 
 // --- Rendering
 
+function renderBookSynopsis(pending) {
+  const fields = document.getElementById("book-overview-fields");
+  const note = document.getElementById("book-overview-note");
+  const book = pending ? splitKey(pending)[0] : "";
+  const info = book && typeof BOOK_SYNOPSIS === "object" && BOOK_SYNOPSIS
+    ? BOOK_SYNOPSIS[book] : null;
+  document.getElementById("book-overview-title").textContent = book
+    ? `Book overview: ${book}` : "Book overview";
+  const values = [
+    ["authors", Array.isArray(info?.authors) ? info.authors.join(", ") : ""],
+    ["date", info?.date || ""],
+    ["ideas", info?.ideas || ""],
+    ["purpose", info?.purpose || ""],
+  ];
+  for (const [field, value] of values) {
+    document.getElementById(`book-overview-${field}`).textContent = value;
+  }
+  fields.hidden = !info;
+  note.hidden = Boolean(info);
+  note.textContent = book ? "Book overview unavailable. Reload the app to try again."
+    : "Choose a chapter to see its book's background.";
+}
+
 function render() {
   const frozenDays = applyFreezes(loadReadLog());
   if (frozenDays.length > 0) {
@@ -2270,22 +2293,7 @@ function render() {
   els.progressBar.style.width = `${(readSet.size / TOTAL_CHAPTERS) * 100}%`;
 
   els.chapter.textContent = pending || "Press the button to get a chapter";
-  const bookOverview = els.bookOverview || (() => {
-    const d = document.createElement("div");
-    d.className = "book-overview";
-    els.chapter.insertAdjacentElement("afterend", d);
-    els.bookOverview = d;
-    return d;
-  })();
-  if (pending) {
-    const info = BOOK_SYNOPSIS[splitKey(pending)[0]];
-    bookOverview.hidden = false;
-    bookOverview.textContent = info
-      ? `${info.authors.join(", ")} · ${info.date} — ${info.ideas}. ${info.purpose}`
-      : "";
-  } else {
-    bookOverview.hidden = true;
-  }
+  renderBookSynopsis(pending);
   els.getBtn.hidden = started;
   els.actionRow.hidden = pending === null;
 
@@ -2832,80 +2840,6 @@ document.getElementById("usage-budget").addEventListener("change", (e) => {
   openLlmUsage();
 });
 
-// --- New-version prompt. The deploy workflow stamps the commit into the page (<meta name="build">,
-// and ?v= on the scripts) and writes the same value to version.json. If version.json ever differs
-// from the build this page was loaded with, offer a reload. Unstamped copies (local files) skip it.
-const RUNNING_BUILD = document.querySelector('meta[name="build"]')?.content || "";
-let dismissedBuild = null;
-
-async function checkForUpdate() {
-  if (location.protocol === "file:") return;
-  try {
-    const res = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return;
-    const { build } = await res.json();
-    if (build && build !== RUNNING_BUILD && build !== dismissedBuild) {
-      document.getElementById("update-banner").dataset.build = build;
-      document.getElementById("update-banner").hidden = false;
-      document.body.classList.add("has-update-banner");
-    }
-  } catch {
-    // offline: try again next time
-  }
-}
-
-async function reloadApp() {
-  if (pendingWorker) {
-    pendingWorker.postMessage({type: "SKIP_WAITING"});
-    return;
-  }
-  try {
-    await fetch(location.pathname, { cache: "reload" }); // refresh the cached page so the reload gets the new scripts
-  } catch {
-    // reload anyway
-  }
-  location.reload();
-}
-
-document.getElementById("update-reload").addEventListener("click", reloadApp);
-document.getElementById("reload-app").addEventListener("click", reloadApp);
-document.getElementById("reload-top").addEventListener("click", reloadApp);
-document.getElementById("build-label").textContent = `Version ${RUNNING_BUILD && !RUNNING_BUILD.startsWith("__") ? RUNNING_BUILD.slice(0, 7) : "local"} ·`;
-document.getElementById("update-later").addEventListener("click", () => {
-  const banner = document.getElementById("update-banner");
-  dismissedBuild = banner.dataset.build || null;
-  banner.hidden = true;
-  document.body.classList.remove("has-update-banner");
-});
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") checkForUpdate();
-});
-setInterval(checkForUpdate, 30000);
-setTimeout(checkForUpdate, 3000);
-
 loadQueue();
 render();
 checkCloudOnLoad();
-
-// Use the existing update banner for service worker releases as well as build changes.
-let pendingWorker = null;
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
-    function showWorkerUpdate() {
-      if (!reg.waiting || !navigator.serviceWorker.controller) return;
-      pendingWorker = reg.waiting;
-      document.getElementById('update-banner').hidden = false;
-      document.body.classList.add('has-update-banner');
-    }
-    reg.addEventListener('updatefound', () => {
-      reg.installing?.addEventListener('statechange', showWorkerUpdate);
-    });
-    showWorkerUpdate();
-    setInterval(() => {
-      if (document.visibilityState === 'visible') reg.update().catch(() => {});
-    }, 30000);
-  }).catch(() => {});
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (pendingWorker) location.reload();
-  });
-}

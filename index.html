@@ -22,6 +22,10 @@
   <link rel="stylesheet" href="style.css?v=__BUILD__" />
 </head>
 <body>
+  <div id="update-banner" class="update-banner" role="status" aria-live="polite" hidden>
+    <span>Update ready. Reload when you're finished.</span>
+    <button id="update-reload" class="primary" type="button">Reload</button>
+  </div>
   <main>
     <button id="reload-top" class="link-btn" type="button">Reload app</button>
     <button id="settings-btn" class="settings-btn" type="button" aria-label="Settings">⚙ Settings</button>
@@ -30,6 +34,16 @@
 
     <div class="card">
       <div id="chapter-display">Press the button to get a chapter</div>
+      <section id="book-overview" class="book-overview" aria-labelledby="book-overview-title">
+        <h2 id="book-overview-title">Book overview</h2>
+        <p id="book-overview-note">Choose a chapter to see its book's background.</p>
+        <dl id="book-overview-fields" hidden>
+          <dt>Authorship candidates</dt><dd id="book-overview-authors"></dd>
+          <dt>Approximate composition</dt><dd id="book-overview-date"></dd>
+          <dt>Key ideas</dt><dd id="book-overview-ideas"></dd>
+          <dt>Why it was written</dt><dd id="book-overview-purpose"></dd>
+        </dl>
+      </section>
       <div id="read-timer" class="read-timer" hidden>
         <div class="read-timer-track"><div id="read-timer-fill" class="read-timer-fill"></div></div>
         <p id="read-timer-label" class="read-timer-label"></p>
@@ -264,11 +278,6 @@
     <button id="resume-pill" class="resume-pill" type="button" hidden></button>
     <button id="memorize-pill" class="memorize-pill" type="button" hidden></button>
 
-    <div id="update-banner" class="update-banner" role="alert" hidden>
-      <span>A new version is available.</span>
-      <button id="update-reload" class="primary" type="button">Reload</button>
-      <button id="update-later" type="button">Later</button>
-    </div>
 
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
@@ -295,6 +304,7 @@
     </footer>
   </main>
 
+  <script src="pwa-update.js?v=__BUILD__"></script>
   <script src="data.js?v=__BUILD__"></script>
   <script src="trivia.js?v=__BUILD__"></script>
   <script src="trivia-prophecy.js?v=__BUILD__"></script>
