@@ -2270,6 +2270,22 @@ function render() {
   els.progressBar.style.width = `${(readSet.size / TOTAL_CHAPTERS) * 100}%`;
 
   els.chapter.textContent = pending || "Press the button to get a chapter";
+  const bookOverview = els.bookOverview || (() => {
+    const d = document.createElement("div");
+    d.className = "book-overview";
+    els.chapter.insertAdjacentElement("afterend", d);
+    els.bookOverview = d;
+    return d;
+  })();
+  if (pending) {
+    const info = BOOK_SYNOPSIS[splitKey(pending)[0]];
+    bookOverview.hidden = false;
+    bookOverview.textContent = info
+      ? `${info.authors.join(", ")} · ${info.date} — ${info.ideas}. ${info.purpose}`
+      : "";
+  } else {
+    bookOverview.hidden = true;
+  }
   els.getBtn.hidden = started;
   els.actionRow.hidden = pending === null;
 
