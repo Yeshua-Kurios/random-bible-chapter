@@ -2,10 +2,7 @@ const BUILD = '__BUILD__';
 const CACHE = 'random-bible-' + BUILD;
 const ROOT = new URL('./', self.location.href).href;
 const SHELL = [
-  'style.css','pwa-update.js','data.js','trivia.js','trivia-prophecy.js',
-  'trivia-archaeology.js','trivia-language.js','trivia-ane.js','trivia-discoveries.js',
-  'trivia-greek-aramaic-texts.js','trivia-warmups.js','trivia-deep.js','map-data.js',
-  'places.js','memory.js','synopsis-nt.js','synopsis.js','app.js',
+  'style.css','pwa-update.js','data.js','synopsis-nt.js','synopsis.js','app.js',
 ].map(name => new URL(name + '?v=' + BUILD, ROOT).href);
 self.addEventListener('install', event => {
   // Cache a complete versioned app shell before offering the update. A
@@ -42,7 +39,13 @@ self.addEventListener('fetch', event => {
       const cached = await cache.match(event.request);
       if (cached) return cached;
     }
-    try { return await fetch(event.request); }
+    try {
+      const response = await fetch(event.request);
+      if (response.ok && url.pathname.includes('/kjv/') && url.pathname.endsWith('.json')) {
+        await cache.put(event.request, response.clone()).catch(() => {});
+      }
+      return response;
+    }
     catch {
       const cached = await cache.match(event.request) ||
         (event.request.mode === 'navigate' ? await cache.match(ROOT) : null);

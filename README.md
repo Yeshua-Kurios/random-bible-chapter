@@ -1,5 +1,36 @@
 # Random Bible Chapter
 
+A simple, local-first Bible reading PWA. Get a uniformly random unread
+chapter, see its book's authorship candidates, approximate composition date,
+key ideas and purpose, and optionally read the chapter in plain KJV.
+
+- Mark a chapter as read to record its timestamp; Skip does not count it.
+- Every one of the 1,189 chapters is read once per cycle. After a complete
+  cycle the next chapter cannot be the one just read.
+- Complete reading history persists across cycles, not just cycle counts.
+- Backup & sync is optional; an existing private GitHub reading-log token
+  keeps working. The token remains on the device, not in backup codes.
+- Legacy reading records are migrated without erasing stored data. Older
+  completed cycles are counted, but dates the old app never saved cannot
+  be reconstructed locally. Former study, trivia, memory, XP, and settings
+  data remains archived on disk; those features are not loaded in the UI.
+
+## Run and verify
+
+Serve the static repository with `python3 -m http.server`.
+Run `node check-synopsis.mjs` and `node --test check-pwa-behavior.mjs`.
+The Pages workflow also runs `node check-browser.cjs` using Playwright and
+Chromium before deploying, including a synthetic prior-cycle migration and
+a real service-worker reload. The live app is
+https://yeshua-kurios.github.io/random-bible-chapter/.
+
+## Legacy project documentation
+
+The following describes the previous version and its retained source and
+pipeline files. These features are intentionally absent from the current UI.
+
+# Random Bible Chapter
+
 A tiny static web app that gives you a random, never-repeated Bible chapter
 to read, and keeps track of what you've already read so you can work
 through the whole Bible in random order without duplicates.

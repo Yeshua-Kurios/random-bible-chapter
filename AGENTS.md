@@ -1,5 +1,5 @@
 # Random Bible Chapter
-Preserve existing reader, trivia, memory and settings behavior when making updates.
+Keep the owner-requested reader simple: random unread chapter, timestamped lifetime reading history, book synopsis, optional plain scripture text, and backup/sync. Preserve legacy stored data and translation source files; do not reintroduce removed study, gamification, or settings features without the owner requesting them.
 Use targeted edits to existing files. Run JavaScript syntax checks and a browser smoke test.
 A local commit does not establish deployment. Verify the actual hosted build and reload banner before reporting an update as live.
 Existing hosting includes GitHub Pages and a Cloudflare Workers configuration. Confirm the owner's live URL and available deployment credentials. Report a deployment blocker accurately.

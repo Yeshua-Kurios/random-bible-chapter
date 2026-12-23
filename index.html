@@ -27,13 +27,22 @@
     <button id="update-reload" class="primary" type="button">Reload</button>
   </div>
   <main>
-    <button id="reload-top" class="link-btn" type="button">Reload app</button>
-    <button id="settings-btn" class="settings-btn" type="button" aria-label="Settings">⚙ Settings</button>
-    <h1>Random Bible Chapter</h1>
-    <p class="subtitle">Read through the whole Bible, one random chapter at a time, with no repeats.</p>
-
-    <div class="card">
-      <div id="chapter-display">Press the button to get a chapter</div>
+    <header>
+      <p class="eyebrow">Your reading journey</p>
+      <h1>Random Bible Chapter</h1>
+      <p class="subtitle">One chapter at a time. No repeats until you've read the whole Bible.</p>
+    </header>
+    <section class="card selection" aria-label="Today's chapter">
+      <p class="eyebrow">Your next chapter</p>
+      <div id="chapter-display" aria-live="polite">Ready when you are</div>
+      <div class="buttons">
+        <button id="get-btn" class="primary">Get Random Chapter</button>
+        <div id="action-row" class="button-row" hidden>
+          <button id="mark-btn" class="primary">Mark as Read</button>
+          <button id="skip-btn">Skip</button>
+        </div>
+      </div>
+      <p id="reading-status" role="status" class="hint" hidden></p>
       <section id="book-overview" class="book-overview" aria-labelledby="book-overview-title">
         <h2 id="book-overview-title">Book overview</h2>
         <p id="book-overview-note">Choose a chapter to see its book's background.</p>
@@ -44,280 +53,46 @@
           <dt>Why it was written</dt><dd id="book-overview-purpose"></dd>
         </dl>
       </section>
-      <div id="read-timer" class="read-timer" hidden>
-        <div class="read-timer-track"><div id="read-timer-fill" class="read-timer-fill"></div></div>
-        <p id="read-timer-label" class="read-timer-label"></p>
-      </div>
-      <p id="nudge" class="nudge" hidden></p>
-      <div class="buttons">
-        <button id="get-btn" class="primary">Get Random Chapter</button>
-        <div id="action-row" class="button-row" hidden>
-          <button id="mark-btn" class="primary">Mark as Read</button>
-          <button id="skip-btn">Skip</button>
-        </div>
-      </div>
-    </div>
-
-    <details id="reader" class="card reader" open>
-      <summary id="reader-summary">Read it here · KJV</summary>
-      <div id="reader-version-row" class="reader-version-row" hidden>
-        <button id="reader-version-btn" type="button"></button>
-      </div>
-      <div id="reader-notes-row" class="reader-notes-row" hidden>
-        <button id="notes-toggle" type="button"></button>
-        <span id="notes-legend" class="notes-legend"></span>
-      </div>
-      <div id="reader-text" class="reader-text" aria-live="polite"></div>
-      <div id="chapter-map" class="chapter-map" hidden>
-        <h3 class="map-title">Places in this chapter</h3>
-        <div id="map-frame" class="map-frame"></div>
-        <p id="map-caption" class="hint"></p>
-      </div>
-      <div id="reader-mark-row" class="reader-mark-row" hidden>
-        <button id="mark-btn-2" class="primary">Mark as Read</button>
-      </div>
-    </details>
-
-    <details id="kjv27-progress" class="card kjv27-progress" open>
-      <summary>KJV27 queue <span id="kjv27-count"></span></summary>
-      <p class="hint">The next chapters in your reading queue, and which already have KJV27 text.</p>
-      <div class="usage-meter" id="kjv27-next-meter"><div id="kjv27-next-fill" class="usage-fill"></div></div>
-      <ul id="kjv27-list" class="kjv27-list"></ul>
-      <p id="kjv27-all" class="hint"></p>
-      <p id="kjv27-status" class="hint" aria-live="polite"></p>
-    </details>
-
-    <details id="questions" class="card questions">
-      <summary>My questions <span id="questions-count"></span></summary>
-      <p class="hint">
-        Jot down questions as you read, in any Bible version. Tap a verse
-        number in the text above to start one. When you're done, copy them
-        all as a prompt for an LLM.
-      </p>
-      <form id="q-form" class="q-form" autocomplete="off">
-        <label for="q-passage">Passage</label>
-        <input id="q-passage" class="code-box q-input" type="text" placeholder="e.g. John 3:16 or Psalm 23" />
-        <label for="q-version">Version</label>
-        <select id="q-version" class="q-input"></select>
-        <input id="q-version-other" class="code-box q-input" type="text" placeholder="Which version?" hidden />
-        <label for="q-text">Question</label>
-        <textarea id="q-text" class="code-box" rows="3" placeholder="What did you wonder about?"></textarea>
-        <button type="submit" class="primary">Add question</button>
-      </form>
-      <ul id="q-list" class="q-list"></ul>
-      <label class="q-check"><input type="checkbox" id="q-include-text" /> Also include the KJV text of each passage</label>
-      <button id="q-copy" class="primary">Copy all as an LLM prompt</button>
-      <textarea id="q-preview" class="code-box" rows="10" readonly hidden></textarea>
-      <p id="q-status" class="hint" aria-live="polite"></p>
-      <button id="q-clear" class="q-clear">Clear all questions</button>
-    </details>
-
-    <details id="memory" class="card questions">
-      <summary>Scripture memory <span id="memory-count"></span></summary>
-      <div id="mem-home">
-        <p class="hint">
-          Highlight any words in the reader above and tap “Memorize”, or tap a
-          verse number and choose “Memorize verse”. You can also add a passage
-          by reference. Practice starts with blanks and ends with typing it from
-          memory; verses you know come back less often. Passing a review
-          that's due earns XP (up to 20 a day); practicing early doesn't.
-        </p>
-        <form id="mem-form" class="q-form" autocomplete="off">
-          <label for="mem-passage">Add a passage</label>
-          <input id="mem-passage" class="code-box q-input" type="text" placeholder="e.g. Psalm 23:1-4 or John 3:16" />
-          <button type="submit" class="primary">Add to memory</button>
-        </form>
-        <button id="mem-practice" class="primary" type="button" hidden></button>
-        <p id="mem-status" class="hint" aria-live="polite"></p>
-        <ul id="mem-list" class="q-list"></ul>
-      </div>
-      <div id="mem-drill" class="mem-drill" hidden></div>
-    </details>
-
-    <div class="card level-card">
-      <div class="level-card-main">
-        <div id="level-ring" class="level-ring">
-          <div class="level-ring-inner">
-            <span id="level-badge" class="level-ring-value">1</span>
-            <span class="level-ring-label">Level</span>
-          </div>
-        </div>
-        <div class="level-card-info">
-          <p id="rank-name" class="rank-name">Seeker</p>
-          <div class="xp-track">
-            <div id="xp-bar" class="xp-bar"></div>
-          </div>
-          <p id="xp-text" class="hint">0 / 100 XP to next level</p>
-          <p id="xp-cap-note" class="xp-cap-note" hidden></p>
-        </div>
-      </div>
-      <div class="habit-row">
-        <span id="streak-chip" class="habit-chip streak-chip">🔥 Start a streak today</span>
-        <span id="goal-chip" class="habit-chip goal-chip">○○○ 0/3 today</span>
-        <span id="freeze-chip" class="habit-chip freeze-chip">🧊 0/2 freezes</span>
-      </div>
-      <p id="completions-line" class="completions-line" hidden></p>
-    </div>
-
-    <div class="card trivia-card">
-      <h2>Bible Trivia</h2>
-      <p id="trivia-status" class="trivia-status"></p>
-      <div id="trivia-quiz" hidden>
-        <p id="trivia-meta" class="trivia-meta"></p>
-        <p id="trivia-question" class="trivia-question"></p>
-        <div id="trivia-choices" class="trivia-choices"></div>
-        <div id="trivia-feedback" hidden>
-          <p id="trivia-result" class="trivia-result" aria-live="polite"></p>
-          <p id="trivia-explain" class="trivia-explain"></p>
-          <p id="trivia-src" class="trivia-src" hidden></p>
-          <button id="trivia-next" class="primary">Next</button>
-        </div>
-        <button id="trivia-end" class="trivia-end">Finish for now</button>
-      </div>
-      <button id="trivia-start" class="primary">Start trivia</button>
-    </div>
-
-    <div class="progress">
-      <div class="progress-track">
-        <div id="progress-bar"></div>
-      </div>
-      <span id="progress-text">0 / 1189 chapters read</span>
-    </div>
-
-    <div class="card stats-card">
-      <h2>Today</h2>
-      <p id="today-count">0 chapters read today</p>
-      <ul id="today-list" class="today-list"></ul>
-      <p id="trend-text" class="trend-text"></p>
-    </div>
-
-    <details>
-      <summary>Reading history</summary>
-      <ul id="history-list"></ul>
-      <button id="reset-btn">Erase everything &amp; start over</button>
-    </details>
-
-    <details>
-      <summary>Achievements <span id="achievements-count"></span></summary>
-      <ul id="achievements-list" class="achievements-list"></ul>
-    </details>
-
-    <details>
-      <summary>Book progress</summary>
-      <div id="book-map" class="book-map"></div>
-    </details>
-
-    <details>
-      <summary>Backup &amp; restore</summary>
-      <p class="hint">
-        This app only stores progress in this browser. If you're using it as a
-        home-screen app, iOS can occasionally clear that storage on its own —
-        save a backup code now and then (e.g. into Notes) so you can restore
-        your progress, level, and completions if that happens.
-      </p>
-      <button id="backup-btn">Copy backup code</button>
-      <textarea id="backup-output" class="code-box" readonly rows="3" placeholder="Your backup code will appear here"></textarea>
-
-      <label for="restore-input">Restore from a backup code</label>
-      <textarea id="restore-input" class="code-box" rows="3" placeholder="Paste your backup code here"></textarea>
-      <button id="restore-btn">Restore</button>
-
-      <p id="backup-status" class="hint" aria-live="polite"></p>
-    </details>
-
-    <details>
-      <summary>Reading log sync &amp; cloud backup</summary>
-      <p class="hint">
-        Paste a GitHub personal access token (fine-grained, scoped only to
-        your private reading-log repo's Contents permission) to send each
-        chapter you mark as read there automatically. This token is stored
-        only in this browser (localStorage) — it isn't part of the app's
-        source code.
-      </p>
-      <label for="sync-secret-input">Sync token</label>
-      <input id="sync-secret-input" class="code-box" type="password" autocomplete="off" placeholder="Paste your GitHub token here" />
-      <button id="sync-save-btn">Save sync key</button>
-      <p id="sync-status" class="hint" aria-live="polite"></p>
-
-      <p class="hint">
-        With a token saved, your full progress — history, level, achievements,
-        streak freezes, and trivia progress — is also backed up to your private repo after every
-        chapter. If this browser ever loses its data, paste your token again
-        above and tap Restore from cloud. A backup is never overwritten by a
-        device that has less progress than it.
-      </p>
-      <button id="cloud-restore-btn">Restore from cloud</button>
-      <p id="cloud-status" class="hint" aria-live="polite"></p>
-    </details>
-
-    <section id="settings-view" class="settings-view" hidden>
-      <button id="settings-back" type="button">← Back</button>
-      <h2>Settings</h2>
-      <div id="settings-menu">
-        <button id="llm-usage-link" class="settings-row" type="button">LLM Usage <span aria-hidden="true">›</span></button>
-      </div>
-      <div id="llm-usage" class="card" hidden>
-        <h3>LLM Usage</h3>
-        <p class="hint">Tokens the free models have used drafting and checking translations, as recorded in par/usage.json.</p>
-        <div class="usage-meter" role="meter" id="usage-meter" aria-valuemin="0" aria-valuenow="0" aria-valuemax="1" aria-label="Total LLM tokens used">
-          <div id="usage-fill" class="usage-fill"></div>
-        </div>
-        <p id="usage-total" class="usage-total"></p>
-        <label for="usage-budget">Token budget</label>
-        <input id="usage-budget" class="code-box q-input" type="number" min="1" step="100000" />
-        <ul id="usage-providers" class="usage-providers"></ul>
-        <p id="usage-status" class="hint" aria-live="polite"></p>
-      </div>
     </section>
-
-    <div id="popover" class="popover" role="dialog" hidden>
-      <button id="popover-close" class="popover-close" type="button" aria-label="Close">×</button>
-      <div id="popover-body"></div>
-    </div>
-
-    <button id="resume-pill" class="resume-pill" type="button" hidden></button>
-    <button id="memorize-pill" class="memorize-pill" type="button" hidden></button>
-
-
-    <div id="toast-container" class="toast-container" aria-live="polite"></div>
-
-    <div id="levelup-modal" class="levelup-overlay" hidden role="dialog" aria-modal="true" aria-live="assertive">
-      <div class="levelup-card">
-        <div class="levelup-burst" aria-hidden="true"></div>
-        <div class="levelup-sparkles" aria-hidden="true">
-          <span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span>
-        </div>
-        <p id="levelup-kicker" class="levelup-kicker">📖 Level Up! 📖</p>
-        <p id="levelup-level" class="levelup-level">Level 2</p>
-        <p id="levelup-rank" class="levelup-rank">Seeker</p>
-        <p id="levelup-rankup" class="levelup-rankup" hidden>✨ New Rank Unlocked! ✨</p>
-        <p id="levelup-completion" class="levelup-completion" hidden></p>
-        <button id="levelup-dismiss" class="primary">Continue Reading</button>
-      </div>
-    </div>
-
-    <footer>
-      Progress is stored only in this browser (localStorage) — no account, no server.
-      <br />
-      <span id="build-label"></span>
-      <button id="reload-app" class="link-btn" type="button">Reload app</button>
-    </footer>
+    <details id="reader" class="card" hidden>
+      <summary id="reader-summary">Read the chapter · KJV</summary>
+      <div id="reader-text" class="reader-text" aria-live="polite"></div>
+      <button id="mark-btn-2" class="primary" type="button">Mark as Read</button>
+    </details>
+    <section class="card progress-card" aria-label="Bible reading progress">
+      <h2>Reading progress</h2>
+      <p id="progress-text">0 / 1,189 chapters read</p>
+      <progress id="progress-bar" value="0" max="1189"></progress>
+      <p id="lifetime-text" class="hint"></p>
+    </section>
+    <details id="history" class="card">
+      <summary>Reading history <span id="history-count"></span></summary>
+      <p class="hint">Each completed chapter is saved with its reading date and time, across every cycle.</p>
+      <p id="history-note" class="hint" hidden></p>
+      <ol id="history-list" class="history-list"></ol>
+      <button id="history-more" hidden type="button">Show more</button>
+    </details>
+    <details id="backup" class="card">
+      <summary>Backup &amp; sync</summary>
+      <p class="hint">Your records stay on this device. Keep a backup for long-term reading.</p>
+      <button id="backup-btn" type="button">Copy backup code</button>
+      <textarea id="backup-output" class="code-box" readonly rows="3" hidden aria-label="Backup code"></textarea>
+      <label for="restore-input">Restore from backup code</label>
+      <textarea id="restore-input" class="code-box" rows="3" placeholder="Paste your backup code"></textarea>
+      <button id="restore-btn" type="button">Restore backup</button>
+      <p id="backup-status" class="hint" role="status"></p>
+      <hr>
+      <label for="sync-secret-input">Optional private GitHub sync token</label>
+      <input id="sync-secret-input" class="code-box" type="password" autocomplete="off" placeholder="Existing reading-log repo token" />
+      <button id="sync-save-btn" type="button">Save sync key</button>
+      <p id="sync-status" class="hint" role="status"></p>
+      <button id="cloud-restore-btn" type="button">Restore from cloud</button>
+      <p id="cloud-status" class="hint" role="status"></p>
+    </details>
+    <footer><span id="build-label"></span> <button id="reload-app" class="link-btn" type="button">Reload app</button></footer>
   </main>
-
   <script src="pwa-update.js?v=__BUILD__"></script>
   <script src="data.js?v=__BUILD__"></script>
-  <script src="trivia.js?v=__BUILD__"></script>
-  <script src="trivia-prophecy.js?v=__BUILD__"></script>
-  <script src="trivia-archaeology.js?v=__BUILD__"></script>
-  <script src="trivia-language.js?v=__BUILD__"></script>
-  <script src="trivia-ane.js?v=__BUILD__"></script>
-  <script src="trivia-discoveries.js?v=__BUILD__"></script>
-  <script src="trivia-greek-aramaic-texts.js?v=__BUILD__"></script>
-  <script src="trivia-warmups.js?v=__BUILD__"></script>
-  <script src="trivia-deep.js?v=__BUILD__"></script>
-  <script src="map-data.js?v=__BUILD__"></script>
-  <script src="places.js?v=__BUILD__"></script>
-  <script src="memory.js?v=__BUILD__"></script>
   <script src="synopsis-nt.js?v=__BUILD__"></script>
   <script src="synopsis.js?v=__BUILD__"></script>
   <script src="app.js?v=__BUILD__"></script>
