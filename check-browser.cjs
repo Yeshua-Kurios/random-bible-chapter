@@ -46,8 +46,8 @@ const server = http.createServer(async (req,res)=>{
     for(const id of ["authors","date","ideas","purpose"]) assert.ok((await page.locator("#book-overview-"+id).innerText()).trim());
     assert.match(await page.locator("#book-overview-title").innerText(),/Book overview:/);
     for(const id of ["questions","memory","kjv27-progress","trivia-start","level-badge","streak-chip","chapter-map","notes-toggle","reset-btn","llm-usage"]) assert.equal(await page.locator("#"+id).count(),0);
-    await page.locator("#reader").locator("summary").click();
-    await page.locator("#reader-text p").first().waitFor({state:"visible"});
+    // The owner hid the KJV reader (2026-12-25). It must stay out of sight with a chapter chosen.
+    assert.equal(await page.locator("#reader").isVisible(),false,"KJV reader should be hidden");
     await page.locator("#mark-btn").click();
     const afterMark=await page.locator("#chapter-display").innerText();
     assert.notEqual(afterMark,chapter);
@@ -97,7 +97,7 @@ const server = http.createServer(async (req,res)=>{
     assert.match(await old.locator("#history-count").innerText(),/1,189/);
     assert.equal(await old.locator("#history-list time").count(),50);
     assert.equal(await old.evaluate(()=>JSON.parse(localStorage.getItem("rbc:memory")).legacy),true);
-    console.log("BROWSER PASS: simple UI, plain reader, timestamped history, full-cycle migration, old-client reload and preserved state");
+    console.log("BROWSER PASS: simple UI, hidden KJV reader, timestamped history, full-cycle migration, old-client reload and preserved state");
   } finally {
     if(browser) await browser.close();
     server.close();
