@@ -159,7 +159,7 @@ async function loadKjv(book,chapter) {
 }
 let readerKey=null;
 async function renderReader(pending) {
-  el("reader").hidden=!pending;
+  el("reader").hidden=true;
   if(readerKey===pending) return;
   readerKey=pending;
   const token=++readerToken;
